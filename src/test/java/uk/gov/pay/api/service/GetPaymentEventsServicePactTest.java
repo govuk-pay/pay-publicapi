@@ -161,7 +161,7 @@ public class GetPaymentEventsServicePactTest {
                             .stringValue("message", "Payment method rejected"))
                         .closeObject()
                         .closeArray()
-                        .asBody())
+                .asBody())
                 .toPact();
     }
 

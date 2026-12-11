@@ -113,7 +113,7 @@ public class SearchRefundsServicePactTest {
                             .object("self", new PactDslJsonBody()
                                 .matchUrl("href","http://ledger.service.backend", "v1", "transaction?account_id=777" +
                                 "&from_date=2018-09-21T13%3A22%3A55Z&to_date=2018-10-23T13%3A24%3A55Z&transaction_type=REFUND&page=1&display_size=500"))
-                        .asBody())
+                .asBody())
                 .toPact();
     }
 
@@ -204,7 +204,7 @@ public class SearchRefundsServicePactTest {
                             .object("self", new PactDslJsonBody()
                                 .matchUrl("href","http://ledger.service.backend", "v1", 
                                     "transaction?account_id=777&transaction_type=REFUND&page=1&display_size=2"))
-                        .asBody())
+                .asBody())
                 .toPact();
     }
 
@@ -245,8 +245,8 @@ public class SearchRefundsServicePactTest {
                         .numberValue("page", 1)
                         .array("results")
                         .closeArray()
-                        .asBody()
-                ).toPact();
+                .asBody())
+                .toPact();
     }
 
     @Test
@@ -330,7 +330,7 @@ public class SearchRefundsServicePactTest {
                             .object("self", new PactDslJsonBody()
                                 .matchUrl("href","http://ledger.service.backend", "v1", "transaction?account_id=123456" +
                                     "&transaction_type=REFUND&from_settled_date=2020-09-19&to_settled_date=2020-09-20&page=1&display_size=500"))
-                        .asBody())
+                .asBody())
                 .toPact();
     }
 

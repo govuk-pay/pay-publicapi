@@ -78,8 +78,7 @@ public class CreateRefundServicePactTest {
                 .status(403)
                 .headers(Map.of("Content-Type", "application/json"))
                 .body(new PactDslJsonBody()
-                        .stringValue("error_identifier", "ACCOUNT_DISABLED")
-                )
+                        .stringValue("error_identifier", "ACCOUNT_DISABLED"))
                 .toPact();
     }
     
