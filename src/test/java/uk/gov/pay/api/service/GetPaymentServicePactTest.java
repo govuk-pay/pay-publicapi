@@ -7,7 +7,6 @@ import au.com.dius.pact.consumer.junit.PactVerification;
 import au.com.dius.pact.core.model.RequestResponsePact;
 import au.com.dius.pact.core.model.annotations.Pact;
 import jakarta.ws.rs.client.Client;
-import org.hamcrest.core.Is;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
@@ -31,7 +30,6 @@ import java.time.Instant;
 import java.util.Collections;
 import java.util.Date;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 
 import static org.hamcrest.CoreMatchers.is;
@@ -79,7 +77,7 @@ public class GetPaymentServicePactTest {
                 .willRespondWith()
                 .headers(Map.of("Content-Type", "application/json"))
                 .status(200)
-                .body(Objects.requireNonNull(new PactDslJsonBody()
+                .body(new PactDslJsonBody()
                         .object("metadata", new PactDslJsonBody()
                                 .stringValue("some_key", "key")
                                 .integerType("ledger_code", 123))
@@ -108,32 +106,28 @@ public class GetPaymentServicePactTest {
                                 .nullValue("captured_date"))
                         .booleanValue("delayed_capture", true)
                         .booleanValue("moto", false)
-                        .object("authorisation_summary")
-                                .object("three_d_secure")
+                        .object("authorisation_summary", new PactDslJsonBody()
+                                .object("three_d_secure", new PactDslJsonBody()
                                         .booleanType("required")
-                                        .stringType("version"))
-                                .closeObject()
-                                .asBody()
-                        .closeObject()
-                        .asBody()
+                                        .stringType("version")))
                         .array("links")
                             .object()
                                 .stringValue("rel", "self")
                                 .stringValue("method", "GET")
-                                .stringMatcher("href", "http.*://.*/v1/api/accounts/" + ACCOUNT_ID + "/charges/charge1234ABCDE")
+                                .matchUrl("href","http://ledger.service.backend", "v1", "api/accounts/" + ACCOUNT_ID + "/charges/charge1234ABCDE")
                             .closeObject()
                             .object()
                                 .stringValue("rel", "refunds")
                                 .stringValue("method", "GET")
-                                .stringMatcher("href", "http.*://.*/v1/api/accounts/" + ACCOUNT_ID + "/charges/charge1234ABCDE/refunds")
+                                .matchUrl("href","http://ledger.service.backend", "v1", "api/accounts/" + ACCOUNT_ID + "/charges/charge1234ABCDE/refunds")
                             .closeObject()
                             .object()
                                 .stringValue("rel", "capture")
                                 .stringValue("method", "POST")
-                                .stringMatcher("href", "http.*://.*/v1/api/accounts/" + ACCOUNT_ID + "/charges/charge1234ABCDE/capture")
-                        .closeObject()
+                                .matchUrl("href","http://ledger.service.backend", "v1", "api/accounts/" + ACCOUNT_ID + "/charges/charge1234ABCDE/capture")
+                            .closeObject()
                         .closeArray()
-                )
+                .asBody())
                 .toPact();
     }
 
@@ -169,7 +163,7 @@ public class GetPaymentServicePactTest {
                 .willRespondWith()
                 .status(200)
                 .headers(Map.of("Content-Type", "application/json"))
-                .body(Objects.requireNonNull(new PactDslJsonBody()
+                .body(new PactDslJsonBody()
                         .integerType("amount", 100)
                         .object("state", new PactDslJsonBody()
                                 .stringValue("status", "created")
@@ -197,12 +191,12 @@ public class GetPaymentServicePactTest {
                         .object()
                                 .stringValue("rel", "self")
                                 .stringValue("method", "GET")
-                                .stringMatcher("href", "http.*://.*/v1/api/accounts/" + ACCOUNT_ID + "/charges/chargeABCDE1234")
+                                .matchUrl("href","http://ledger.service.backend", "v1", "api/accounts/" + ACCOUNT_ID + "/charges/chargeABCDE1234")
                         .closeObject()
                         .object()
                                 .stringValue("rel", "refunds")
                                 .stringValue("method", "GET")
-                                .stringMatcher("href", "http.*://.*/v1/api/accounts/" + ACCOUNT_ID + "/charges/chargeABCDE1234/refunds")
+                                .matchUrl("href","http://ledger.service.backend", "v1", "api/accounts/" + ACCOUNT_ID + "/charges/chargeABCDE1234/refunds")
                         .closeObject()
                         .object()
                                 .stringValue("rel", "next_url")
@@ -218,7 +212,7 @@ public class GetPaymentServicePactTest {
                                 .stringType("chargeTokenId", "ae749781-6562-4e0e-8f56-32d9639079dc"))
                         .closeObject()
                         .closeArray()
-                ))
+                .asBody())
                 .toPact();
 
     }
@@ -281,7 +275,7 @@ public class GetPaymentServicePactTest {
                                 .stringValue("cardholder_name", "aName"))
                         .stringValue("authorisation_mode", "web")
                         .stringValue("wallet_type", "APPLE_PAY")
-                )
+                .asBody())
                 .toPact();
     }
 
@@ -314,7 +308,7 @@ public class GetPaymentServicePactTest {
                 .willRespondWith()
                 .status(200)
                 .headers(Map.of("Content-Type", "application/json"))
-                .body(Objects.requireNonNull(new PactDslJsonBody()
+                .body(new PactDslJsonBody()
                         .numberType("amount", 100)
                         .numberType("fee", 5)
                         .numberType("net_amount", 345)
@@ -344,15 +338,15 @@ public class GetPaymentServicePactTest {
                         .object()
                             .stringValue("rel", "self")
                             .stringValue("method", "GET")
-                            .stringMatcher("href", "http.*://.*/v1/api/accounts/" + ACCOUNT_ID + "/charges/charge_fee12345")
+                            .matchUrl("href","http://ledger.service.backend", "v1", "api/accounts/" + ACCOUNT_ID + "/charges/charge_fee12345")
                         .closeObject()
                         .object()
                             .stringValue("rel", "refunds")
                             .stringValue("method", "GET")
-                            .stringMatcher("href", "http.*://.*/v1/api/accounts/" + ACCOUNT_ID + "/charges/charge_fee12345/refunds")
+                            .matchUrl("href","http://ledger.service.backend", "v1", "api/accounts/" + ACCOUNT_ID + "/charges/charge_fee12345/refunds")
                         .closeObject()
-                        .closeArray())
-                )
+                        .closeArray()
+                .asBody())
                 .toPact();
     }
 
@@ -386,7 +380,7 @@ public class GetPaymentServicePactTest {
                 .willRespondWith()
                 .status(200)
                 .headers(Map.of("Content-Type", "application/json"))
-                .body(Objects.requireNonNull(new PactDslJsonBody()
+                .body(new PactDslJsonBody()
                         .numberType("amount", 100)
                         .object("state", new PactDslJsonBody()
                                 .stringValue("status", "failed")
@@ -409,15 +403,15 @@ public class GetPaymentServicePactTest {
                             .object()
                                 .stringValue("rel", "self")
                                 .stringValue("method", "GET")
-                                .stringMatcher("href", "http.*://.*/v1/api/accounts/" + ACCOUNT_ID + "/charges/charge_rcp12345f")
+                                .matchUrl("href","http://ledger.service.backend", "v1", "api/accounts/" + ACCOUNT_ID + "/charges/charge_rcp12345f")
                             .closeObject()
                             .object()
                                 .stringValue("rel", "refunds")
                                 .stringValue("method", "GET")
-                                .stringMatcher("href", "http.*://.*/v1/api/accounts/" + ACCOUNT_ID + "/charges/charge_rcp12345f/refunds")
+                                .matchUrl("href","http://ledger.service.backend", "v1", "api/accounts/" + ACCOUNT_ID + "/charges/charge_rcp12345f/refunds")
                             .closeObject()
-                        .closeArray())
-                )
+                        .closeArray()
+                .asBody())
                 .toPact();
     }
 
@@ -446,7 +440,7 @@ public class GetPaymentServicePactTest {
                 .willRespondWith()
                 .status(200)
                 .headers(Map.of("Content-Type", "application/json"))
-                .body(Objects.requireNonNull(new PactDslJsonBody()
+                .body(new PactDslJsonBody()
                         .numberType("amount", 100)
                         .object("state", new PactDslJsonBody()
                                 .stringValue("status", "created")
@@ -466,23 +460,23 @@ public class GetPaymentServicePactTest {
                             .object()
                                 .stringValue("rel", "self")
                                 .stringValue("method", "GET")
-                                .stringMatcher("href", "http.*://.*/v1/api/accounts/" + ACCOUNT_ID + "/charges/ch_moto12345f")
+                                .matchUrl("href","http://ledger.service.backend", "v1", "api/accounts/" + ACCOUNT_ID + "/charges/ch_moto12345f")
                             .closeObject()
                             .object()
                                 .stringValue("rel", "refunds")
                                 .stringValue("method", "GET")
-                                .stringMatcher("href", "http.*://.*/v1/api/accounts/" + ACCOUNT_ID + "/charges/ch_moto12345f/refunds")
+                                .matchUrl("href","http://ledger.service.backend", "v1", "api/accounts/" + ACCOUNT_ID + "/charges/ch_moto12345f/refunds")
                             .closeObject()
                             .object()
                                 .stringValue("rel", "auth_url_post")
                                 .stringValue("type", "application/json")
-                                .stringMatcher("href", "http.*://.*/v1/api/charges/authorise")
+                                .matchUrl("href","http://ledger.service.backend", "v1", "charges/authorise")
                                 .stringValue("method", "POST")
                                 .object("params", new PactDslJsonBody()
                                     .stringType("one_time_token", "token_1234567asdf"))
                             .closeObject()
-                        .closeArray())
-                )
+                        .closeArray()
+                .asBody())
                 .toPact();
     }
 
@@ -519,7 +513,7 @@ public class GetPaymentServicePactTest {
                 .willRespondWith()
                 .status(200)
                 .headers(Map.of("Content-Type", "application/json"))
-                .body(Objects.requireNonNull(new PactDslJsonBody()
+                .body(new PactDslJsonBody()
                         .object("state", new PactDslJsonBody()
                                 .stringMatcher("status", "success")
                                 .booleanValue("finished", true))
@@ -554,14 +548,15 @@ public class GetPaymentServicePactTest {
                             .object()
                                 .stringValue("rel", "self")
                                 .stringValue("method", "GET")
-                                .stringMatcher("href", "http.*://.*/v1/api/accounts/" + ACCOUNT_ID + "/charges/ch_exemption12345")
+                                .matchUrl("href","http://ledger.service.backend", "v1", "api/accounts/" + ACCOUNT_ID + "/charges/ch_exemption12345")
                             .closeObject()
                             .object()
                                 .stringValue("rel", "refunds")
                                 .stringValue("method", "GET")
-                                .stringMatcher("href", "http.*://.*/v1/api/accounts/" + ACCOUNT_ID + "/charges/ch_exemption12345/refunds")
+                                .matchUrl("href","http://ledger.service.backend", "v1", "api/accounts/" + ACCOUNT_ID + "/charges/ch_exemption12345/refunds")
                             .closeObject()
-                        .closeArray()))
+                        .closeArray()
+                .asBody())
                 .toPact();
     }
 

@@ -143,7 +143,8 @@ public class CreatePaymentServicePactTest {
                                 .object("params", new PactDslJsonBody()
                                     .stringType("chargeTokenId", "ae749781-6562-4e0e-8f56-32d9639079dc"))
                             .closeObject()
-                        .closeArray())
+                        .closeArray()
+                        .asBody())
                 .toPact();
     }
 
@@ -207,8 +208,7 @@ public class CreatePaymentServicePactTest {
                         .object("prefilled_cardholder_details", 
                                 new PactDslJsonBody()
                                         .stringValue("cardholder_name", "J. Bogs")
-                                        .object("billing_address",
-                                                new PactDslJsonBody()
+                                        .object("billing_address", new PactDslJsonBody()
                                                         .stringValue("line1", "address line 1")
                                                         .stringValue("line2", "address line 2")
                                                         .stringValue("postcode", "AB1 CD2")
@@ -216,8 +216,7 @@ public class CreatePaymentServicePactTest {
                                                         .stringValue("city", "address city")))
                         .booleanValue("delayed_capture", true)
                         .booleanValue("moto", true)
-                        .object("metadata",
-                                new PactDslJsonBody()
+                        .object("metadata", new PactDslJsonBody()
                                         .numberValue("ledger_code", 123)
                                         .stringValue("fund_code", "ISIN122038")
                                         .booleanValue("cancellable", false)))
@@ -240,8 +239,7 @@ public class CreatePaymentServicePactTest {
                         .datetime("created_date", "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
                                 Date.from(Instant.parse("2020-02-13T16:26:04.204Z")))
                         .stringValue("email", "joe.bogs@example.org")
-                        .object("card_details",
-                                new PactDslJsonBody()
+                        .object("card_details", new PactDslJsonBody()
                                         .stringValue("cardholder_name", "J. Bogs")
                                         .object("billing_address",
                                                 new PactDslJsonBody()
@@ -286,10 +284,11 @@ public class CreatePaymentServicePactTest {
                                 .stringValue("method", "POST")
                                 .stringValue("type", "application/x-www-form-urlencoded")
                                 .stringMatcher("href", "https?://.*/secure")
-                                    .object("params", new PactDslJsonBody()
+                                .object("params", new PactDslJsonBody()
                                         .stringType("chargeTokenId", "ae749781-6562-4e0e-8f56-32d9639079dc"))
                             .closeObject()
-                        .closeArray())
+                        .closeArray()
+                        .asBody())
                 .toPact();
     }
 
@@ -378,8 +377,7 @@ public class CreatePaymentServicePactTest {
                 .status(403)
                 .headers(Map.of("Content-Type", "application/json"))
                 .body(new PactDslJsonBody()
-                        .stringValue("error_identifier", "ACCOUNT_DISABLED")
-                )
+                        .stringValue("error_identifier", "ACCOUNT_DISABLED"))
                 .toPact();
     }
 
@@ -455,7 +453,8 @@ public class CreatePaymentServicePactTest {
                                 .object("params", new PactDslJsonBody()
                                     .stringType("one_time_token","token_1234567asdf"))
                             .closeObject()
-                        .closeArray())
+                        .closeArray()
+                        .asBody())
                 .toPact();
     }
     
@@ -495,8 +494,7 @@ public class CreatePaymentServicePactTest {
                 .status(422)
                 .headers(Map.of("Content-Type", "application/json"))
                 .body(new PactDslJsonBody()
-                        .stringValue("error_identifier", "AUTHORISATION_API_NOT_ALLOWED")
-                )
+                        .stringValue("error_identifier", "AUTHORISATION_API_NOT_ALLOWED"))
                 .toPact();
     }
 
@@ -536,8 +534,7 @@ public class CreatePaymentServicePactTest {
                 .status(422)
                 .headers(Map.of("Content-Type", "application/json"))
                 .body(new PactDslJsonBody()
-                        .stringValue("error_identifier", "ZERO_AMOUNT_NOT_ALLOWED")
-                )
+                        .stringValue("error_identifier", "ZERO_AMOUNT_NOT_ALLOWED"))
                 .toPact();
     }
 
@@ -578,8 +575,7 @@ public class CreatePaymentServicePactTest {
                 .status(422)
                 .headers(Map.of("Content-Type", "application/json"))
                 .body(new PactDslJsonBody()
-                        .stringValue("error_identifier", "MOTO_NOT_ALLOWED")
-                )
+                        .stringValue("error_identifier", "MOTO_NOT_ALLOWED"))
                 .toPact();
     }
 
@@ -619,8 +615,7 @@ public class CreatePaymentServicePactTest {
                 .status(400)
                 .headers(Map.of("Content-Type", "application/json"))
                 .body(new PactDslJsonBody()
-                        .stringValue("error_identifier", "ACCOUNT_NOT_LINKED_WITH_PSP")
-                )
+                        .stringValue("error_identifier", "ACCOUNT_NOT_LINKED_WITH_PSP"))
                 .toPact();
     }
 
@@ -663,8 +658,9 @@ public class CreatePaymentServicePactTest {
                 .body(new PactDslJsonBody()
                         .stringValue("error_identifier", "INVALID_ATTRIBUTE_VALUE")
                         .array("message")
-                        .stringValue("Invalid attribute value: return_url. Must be a valid URL format")
-                        .closeArray())
+                            .stringValue("Invalid attribute value: return_url. Must be a valid URL format")
+                        .closeArray()
+                .asBody())
                 .toPact();
     }
     
@@ -708,7 +704,8 @@ public class CreatePaymentServicePactTest {
                         .stringValue("error_identifier", "MISSING_MANDATORY_ATTRIBUTE")
                         .array("message")
                             .stringValue("Missing mandatory attribute: return_url")
-                        .closeArray())
+                        .closeArray()
+                .asBody())
                 .toPact();
     }
     
@@ -753,7 +750,8 @@ public class CreatePaymentServicePactTest {
                         .stringValue("error_identifier", "CARD_NUMBER_IN_PAYMENT_LINK_REFERENCE_REJECTED")
                         .array("message")
                             .stringValue("Card number entered in a payment link reference")
-                        .closeArray())
+                        .closeArray()
+                .asBody())
                 .toPact();
     }
 
@@ -831,7 +829,8 @@ public class CreatePaymentServicePactTest {
                                 .stringValue("method", "GET")
                                 .stringMatcher("href", "https?://.*/v1/api/accounts/" + ACCOUNT_ID + "/charges/[a-z0-9]+/refunds")
                             .closeObject()
-                        .closeArray())
+                        .closeArray()
+                .asBody())
                 .toPact();
     }
     
@@ -899,7 +898,8 @@ public class CreatePaymentServicePactTest {
                         .stringValue("error_identifier", "IDEMPOTENCY_KEY_USED")
                         .array("message")
                             .stringValue("The Idempotency-Key has already been used to create a payment")
-                        .closeArray())
+                        .closeArray()
+                .asBody())
                 .toPact();
     }
 
@@ -969,7 +969,8 @@ public class CreatePaymentServicePactTest {
                                 .stringValue("method", "GET")
                                 .stringMatcher("href", "https?://.*/v1/api/accounts/" + ACCOUNT_ID + "/charges/[a-z0-9]+/refunds")
                             .closeObject()
-                        .closeArray())
+                        .closeArray()
+                .asBody())
                 .toPact();
     }
 

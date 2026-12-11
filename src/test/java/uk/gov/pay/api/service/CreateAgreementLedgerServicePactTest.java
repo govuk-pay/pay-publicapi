@@ -78,7 +78,7 @@ public class CreateAgreementLedgerServicePactTest {
                         .stringType("user_identifier", "Reference for the paying user")
                         .datetime("created_date", "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
                                 Date.from(Instant.parse("2023-06-14T13:49:06.367Z")))
-                )
+                .asBody())
                 .toPact();
     }
 
@@ -113,8 +113,7 @@ public class CreateAgreementLedgerServicePactTest {
                 .willRespondWith()
                 .status(422)
                 .body(new PactDslJsonBody()
-                        .stringValue("error_identifier", "RECURRING_CARD_PAYMENTS_NOT_ALLOWED")
-                )
+                        .stringValue("error_identifier", "RECURRING_CARD_PAYMENTS_NOT_ALLOWED"))
                 .toPact();
     }
 

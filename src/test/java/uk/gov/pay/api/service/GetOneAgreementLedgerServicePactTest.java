@@ -78,29 +78,27 @@ public class GetOneAgreementLedgerServicePactTest {
                         .booleanValue("live", false)
                         .datetime("created_date", "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
                                 Date.from(Instant.parse("2020-02-13T16:26:04.204Z")))
-                        .object("payment_instrument")
+                        .object("payment_instrument", new PactDslJsonBody()
                             .stringValue("external_id", "a-payment-instrument-id")
                             .stringValue("agreement_external_id", AGREEMENT_ID)
                             .stringValue("type", "CARD")
                             .datetime("created_date", "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
                                 Date.from(Instant.parse("2020-02-13T16:26:04.204Z")))
-                            .object("card_details")
+                            .object("card_details", new PactDslJsonBody()
                                 .stringValue("cardholder_name", "J Doe")
                                 .stringValue("card_brand", "visa")
                                 .stringValue("last_digits_card_number", "4242")
                                 .stringValue("first_digits_card_number", "424242")
                                 .stringValue("expiry_date", "10/21")
                                 .stringValue("card_type", "credit")
-                                .object("billing_address")
+                                .object("billing_address", new PactDslJsonBody()
                                     .stringValue("line1", "Address line 1")
                                     .stringValue("line2", "Address line 2")
                                     .stringValue("postcode", "EC3R8BT")
                                     .stringValue("city", "London")
-                                    .stringValue("country", "UK")
-                                .closeObject()
-                            .closeObject()
-                        .closeObject()
-                ).toPact();
+                                    .stringValue("country", "UK"))))
+                .asBody())
+                .toPact();
     }
     
     @Test
