@@ -17,6 +17,7 @@ import uk.gov.pay.api.app.RestClientFactory;
 import uk.gov.pay.api.app.config.PublicApiConfig;
 import uk.gov.pay.api.app.config.RestClientConfig;
 import uk.gov.pay.api.auth.Account;
+import uk.gov.pay.api.ledger.service.LedgerUriGenerator;
 import uk.gov.pay.api.model.PaymentEventsResponse;
 import uk.gov.pay.api.model.TokenPaymentType;
 
@@ -30,10 +31,13 @@ import static org.hamcrest.core.Is.is;
 import static org.mockito.Mockito.when;
 
 @RunWith(MockitoJUnitRunner.class)
-public class GetPaymentEventsFromConnectorServicePactTest {
+public class GetPaymentEventsServicePactTest {
 
     @Rule
     public PactProviderRule connectorRule = new PactProviderRule("connector", this);
+
+    @Rule
+    public PactProviderRule ledgerRule = new PactProviderRule("ledger", this);
 
     @Mock
     private PublicApiConfig mockConfiguration;
@@ -45,14 +49,18 @@ public class GetPaymentEventsFromConnectorServicePactTest {
     @Before
     public void setUp() {
         when(mockConfiguration.getConnectorUrl()).thenReturn(connectorRule.getUrl());
+        when(mockConfiguration.getLedgerUrl()).thenReturn(ledgerRule.getUrl());
         when(mockConfiguration.getBaseUrl()).thenReturn("http://publicapi.test.localhost/");
 
         PublicApiUriGenerator publicApiUriGenerator = new PublicApiUriGenerator(mockConfiguration);
         ConnectorUriGenerator connectorUriGenerator = new ConnectorUriGenerator(mockConfiguration);
+        LedgerUriGenerator ledgerUriGenerator = new LedgerUriGenerator(mockConfiguration);
+        
         Client client = RestClientFactory.buildClient(new RestClientConfig(false));
         ConnectorService connectorService = new ConnectorService(client, connectorUriGenerator);
+        LedgerService ledgerService = new LedgerService(client, ledgerUriGenerator);
 
-        getPaymentEventsService = new GetPaymentEventsService(publicApiUriGenerator, connectorService, null);
+        getPaymentEventsService = new GetPaymentEventsService(publicApiUriGenerator, connectorService, ledgerService);
     }
 
     @Pact(consumer = "publicapi")
@@ -75,10 +83,9 @@ public class GetPaymentEventsFromConnectorServicePactTest {
                                 .nullValue("refund_reference")
                                 .datetime("updated", "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
                                     Date.from(Instant.parse("2019-08-06T10:34:43.487Z")))
-                                .object("state")
+                                .object("state", new PactDslJsonBody()
                                     .stringValue("status", "created")
-                                    .booleanValue("finished", false)
-                                .closeObject()
+                                    .booleanValue("finished", false))
                             .closeObject()
                             .object()
                                 .stringType("type", "PAYMENT")
@@ -87,19 +94,19 @@ public class GetPaymentEventsFromConnectorServicePactTest {
                                 .nullValue("refund_reference")
                                 .datetime("updated", "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
                                         Date.from(Instant.parse("2019-08-06T10:34:43.487Z")))
-                                .object("state")
+                                .object("state", new PactDslJsonBody()
                                     .stringValue("status", "failed")
                                     .booleanValue("finished", true)
                                     .stringValue("code", "P0010")
-                                    .stringValue("message", "Payment method rejected")
-                                .closeObject()
+                                    .stringValue("message", "Payment method rejected"))
                             .closeObject()
                         .closeArray()
-                ).toPact();
+                .asBody())
+                .toPact();
     }
 
     @Test
-    @PactVerification(fragment = "shouldReturnPaymentEventsWhenCallingConnector")
+    @PactVerification(value = {"connector"}, fragment = "shouldReturnPaymentEventsWhenCallingConnector")
     public void testShouldReturnPaymentEventsWhenCallingConnector() {
         Account account = new Account(ACCOUNT_ID, TokenPaymentType.CARD, "a-token-link");
         PaymentEventsResponse paymentEventsResponse = getPaymentEventsService.getPaymentEventsFromConnector(account, PAYMENT_ID);
@@ -118,5 +125,65 @@ public class GetPaymentEventsFromConnectorServicePactTest {
         assertThat(paymentEventsResponse.getEvents().get(1).getState().getCode(), is("P0010"));
         assertThat(paymentEventsResponse.getEvents().get(1).getState().getMessage(), is("Payment method rejected"));
         assertThat(paymentEventsResponse.getEvents().get(1).getUpdated(), matchesRegex("(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2}):(\\d{2})\\.(\\d{3})Z"));;
+    }
+
+    @Pact(consumer = "publicapi")
+    public RequestResponsePact shouldReturnPaymentEventsWhenCallingLedger(PactDslWithProvider builder) {
+        return builder
+                .given("a transaction has CREATED and AUTHORISATION_REJECTED payment events",
+                        Map.of( "gateway_account_id", ACCOUNT_ID,
+                                "transaction_id",    PAYMENT_ID))
+                .uponReceiving("get payment events")
+                .path("/v1/transaction/" + PAYMENT_ID + "/event")
+                .matchQuery("gateway_account_id", "42")
+                .matchQuery("status_version", "1")
+                .method("GET")
+                .willRespondWith()
+                .status(200)
+                .matchHeader("Content-Type", "application/json")
+                .body(new PactDslJsonBody()
+                        .stringValue("transaction_id", PAYMENT_ID)
+                        .array("events")
+                        .object()
+                        .datetime("timestamp", "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
+                                Date.from(Instant.parse("2019-08-06T10:34:43.487Z")))
+                        .object("state", new PactDslJsonBody()
+                            .stringValue("status", "created")
+                            .booleanValue("finished", false))
+                        .closeObject()
+                        .object()
+                        .datetime("timestamp", "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
+                                Date.from(Instant.parse("2019-08-06T10:34:43.487Z")))
+                        .object("state", new PactDslJsonBody()
+                            .stringValue("status", "failed")
+                            .booleanValue("finished", true)
+                            .stringValue("code", "P0010")
+                            .stringValue("message", "Payment method rejected"))
+                        .closeObject()
+                        .closeArray()
+                        .asBody())
+                .toPact();
+    }
+
+    @Test
+    @PactVerification(value = {"ledger"}, fragment = "shouldReturnPaymentEventsWhenCallingLedger")
+    public void testShouldReturnPaymentEventsWhenCallingLedger() {
+        Account account = new Account(ACCOUNT_ID, TokenPaymentType.CARD, "a-token-link");
+        PaymentEventsResponse paymentEventsResponse = getPaymentEventsService.getPaymentEventsFromLedger(account, PAYMENT_ID);
+        assertThat(paymentEventsResponse.getPaymentId(), is(PAYMENT_ID));
+        assertThat(paymentEventsResponse.getLinks().getSelf().getHref(), is("http://publicapi.test.localhost/v1/payments/abc123/events"));
+        assertThat(paymentEventsResponse.getEvents().size(), is(2));
+        assertThat(paymentEventsResponse.getEvents().get(0).getPaymentId(), is(PAYMENT_ID));
+        assertThat(paymentEventsResponse.getEvents().get(0).getPaymentLink().getPaymentLink().getHref(), is("http://publicapi.test.localhost/v1/payments/abc123"));
+        assertThat(paymentEventsResponse.getEvents().get(0).getState().getStatus(), is("created"));
+        assertThat(paymentEventsResponse.getEvents().get(0).getState().isFinished(), is(false));
+        assertThat(paymentEventsResponse.getEvents().get(0).getUpdated(), matchesRegex("(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2}):(\\d{2})\\.(\\d{3})Z"));
+        assertThat(paymentEventsResponse.getEvents().get(1).getPaymentId(), is(PAYMENT_ID));
+        assertThat(paymentEventsResponse.getEvents().get(1).getPaymentLink().getPaymentLink().getHref(), is("http://publicapi.test.localhost/v1/payments/abc123"));
+        assertThat(paymentEventsResponse.getEvents().get(1).getState().getStatus(), is("failed"));
+        assertThat(paymentEventsResponse.getEvents().get(1).getState().isFinished(), is(true));
+        assertThat(paymentEventsResponse.getEvents().get(1).getState().getCode(), is("P0010"));
+        assertThat(paymentEventsResponse.getEvents().get(1).getState().getMessage(), is("Payment method rejected"));
+        assertThat(paymentEventsResponse.getEvents().get(1).getUpdated(), matchesRegex("(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2}):(\\d{2})\\.(\\d{3})Z"));
     }
 }
