@@ -85,7 +85,8 @@ public class CancelAgreementConnectorServicePactTest {
                         .stringValue("error_identifier", "AGREEMENT_NOT_ACTIVE")
                         .array("message")
                             .stringValue("Payment instrument not active.")
-                        .closeArray())
+                        .closeArray()
+                .asBody())
                 .toPact();
     }
     
@@ -98,5 +99,4 @@ public class CancelAgreementConnectorServicePactTest {
         assertThat(cancelAgreementException, hasProperty("errorIdentifier", is(ErrorIdentifier.AGREEMENT_NOT_ACTIVE)));
         assertThat(cancelAgreementException.getConnectorErrorMessage(), is("Payment instrument not active."));
     }
-    
 }

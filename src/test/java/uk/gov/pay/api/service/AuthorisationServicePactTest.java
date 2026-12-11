@@ -106,7 +106,8 @@ public class AuthorisationServicePactTest {
                         .stringValue("error_identifier", "ONE_TIME_TOKEN_INVALID")
                         .array("message")
                             .stringValue("The one_time_token is not valid")
-                        .closeArray())
+                        .closeArray()
+                .asBody())
                 .toPact();
     }
 
@@ -145,7 +146,8 @@ public class AuthorisationServicePactTest {
                         .stringValue("error_identifier", "ONE_TIME_TOKEN_ALREADY_USED")
                         .array("message")
                             .stringValue("The one_time_token has already been used")
-                        .closeArray())
+                        .closeArray()
+                .asBody())
                 .toPact();
     }
 
@@ -184,7 +186,8 @@ public class AuthorisationServicePactTest {
                         .stringValue("error_identifier", "CARD_NUMBER_REJECTED")
                         .array("message")
                         .stringValue("The card_number is not a valid card number")
-                        .closeArray())
+                        .closeArray()
+                .asBody())
                 .toPact();
     }
 
@@ -223,8 +226,9 @@ public class AuthorisationServicePactTest {
                 .body(new PactDslJsonBody()
                         .stringValue("error_identifier", "INVALID_ATTRIBUTE_VALUE")
                         .array("message")
-                        .stringValue("Invalid attribute value: expiry_date. Must be a valid date in the future")
-                        .closeArray())
+                            .stringValue("Invalid attribute value: expiry_date. Must be a valid date in the future")
+                        .closeArray()
+                .asBody())
                 .toPact();
     }
 
