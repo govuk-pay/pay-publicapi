@@ -101,7 +101,9 @@ public class PaymentSearchValidator {
     }
 
     private static void validateCardBrand(String cardBrand, List<String> validationErrors) {
-        if (!(isBlank(cardBrand) || VALID_CARD_BRANDS.contains(cardBrand))) {
+        boolean isValid = isBlank(cardBrand) || VALID_CARD_BRANDS.contains(cardBrand);
+        
+        if (!isValid) {
             validationErrors.add("card_brand");
         }
     }

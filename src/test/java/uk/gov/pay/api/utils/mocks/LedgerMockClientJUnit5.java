@@ -6,6 +6,7 @@ import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder;
 import com.github.tomakehurst.wiremock.client.WireMock;
 import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
+import com.github.tomakehurst.wiremock.matching.RequestPatternBuilder;
 import com.google.common.collect.ImmutableMap;
 import com.google.gson.GsonBuilder;
 import uk.gov.pay.api.model.links.Link;
@@ -17,11 +18,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
-import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
-import static com.github.tomakehurst.wiremock.client.WireMock.get;
-import static com.github.tomakehurst.wiremock.client.WireMock.matching;
-import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
+import static com.github.tomakehurst.wiremock.client.WireMock.*;
 import static jakarta.ws.rs.core.HttpHeaders.ACCEPT;
 import static jakarta.ws.rs.core.HttpHeaders.CONTENT_TYPE;
 import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
@@ -243,6 +240,15 @@ public class LedgerMockClientJUnit5 {
 
         ledgerMock.stubFor(get(urlPathEqualTo(format("/v1/agreement/%s", agreementId)))
                 .willReturn(response));
+    }
+
+
+    public void verify (int count, RequestPatternBuilder requestPatternBuilder) {
+        this.ledgerMock.verify(count, requestPatternBuilder);
+    }
+    
+    public void verify (RequestPatternBuilder requestPatternBuilder) {
+        this.ledgerMock.verify(requestPatternBuilder);
     }
 
     private void respondTransactionError(String transactionId, String message, int status) {

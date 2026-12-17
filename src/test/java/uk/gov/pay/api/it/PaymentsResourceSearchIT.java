@@ -1,5 +1,7 @@
 package uk.gov.pay.api.it;
 
+import com.github.tomakehurst.wiremock.client.WireMock;
+import com.github.tomakehurst.wiremock.matching.RequestPatternBuilder;
 import com.google.common.collect.ImmutableMap;
 import io.restassured.response.ValidatableResponse;
 import org.hamcrest.Description;
@@ -23,7 +25,7 @@ import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Map;
 
-import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+import static com.github.tomakehurst.wiremock.client.WireMock.*;
 import static io.restassured.RestAssured.given;
 import static io.restassured.http.ContentType.JSON;
 import static jakarta.ws.rs.core.HttpHeaders.AUTHORIZATION;
@@ -315,6 +317,30 @@ class PaymentsResourceSearchIT extends PaymentResourceITestBase {
                 .contentType(JSON)
                 .body("size()", is(2))
                 .body("description", is("Invalid parameters: card_brand. See Public API documentation for the correct data formats"));
+    }
+    
+    @Test
+    void searchPayments_filterByCardBrand_shouldSendCorrectQueryKeyInRequest () {
+        String paymentsResponse = aPaginatedPaymentSearchResult()
+                .withPayments(aSuccessfulSearchPayment()
+                        .withNumberOfResults(1)
+                        .withCardDetails(new CardDetailsFromResponse("1234",
+                                "1234",
+                                "Card Holder",
+                                "11/21",
+                                null,
+                                "Visa",
+                                "credit"))
+                        .getResults())
+                .build();
+        
+        ledgerMockClient.respondOk_whenSearchCharges(paymentsResponse);
+        
+        searchPayments(Map.of("card_brand", "visa"))
+                .statusCode(200)
+                .contentType(JSON);
+        
+        ledgerMockClient.verify(1, getRequestedFor(urlPathEqualTo("/v1/transaction")).withQueryParam("card_brands", WireMock.equalTo("visa")));
     }
 
     @Test
