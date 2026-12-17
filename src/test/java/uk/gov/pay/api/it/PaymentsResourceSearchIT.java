@@ -308,13 +308,13 @@ class PaymentsResourceSearchIT extends PaymentResourceITestBase {
     }
 
     @Test
-    void searchPayments_filterByInvalidCardBrand() {
+    void searchPayments_filterByInvalidCardBrand_shouldRespondWith422() {
         searchPayments(
                 ImmutableMap.of("card_brand", "my_credit_card"))
-                .statusCode(404)
+                .statusCode(422)
                 .contentType(JSON)
                 .body("size()", is(2))
-                .body("description", is("Page not found"));
+                .body("description", is("Invalid parameters: card_brand. See Public API documentation for the correct data formats"));
     }
 
     @Test

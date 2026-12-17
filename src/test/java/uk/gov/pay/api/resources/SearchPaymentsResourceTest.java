@@ -124,7 +124,7 @@ class SearchPaymentsResourceTest {
             assertThat(response.getStatus(), is(200));
             verify(mockLogAppender).doAppend(loggingEventArgumentCaptor.capture());
             List<LoggingEvent> logStatement = loggingEventArgumentCaptor.getAllValues();
-            String expectedLogMessage = "Payments search request - [ reference: ishouldbeinthelog123, email: REDACTED, status: null, card_brand null, fromDate: null, toDate: null, page: null, display_size: null, cardholder_name: REDACTED, first_digits_card_number: null, last_digits_card_number: null, from_settled_date: null, to_settled_date: null, agreement_id: null ]";
+            String expectedLogMessage = "Payments search request - [ reference: ishouldbeinthelog123, email: REDACTED, status: null, card_brand: null, fromDate: null, toDate: null, page: null, display_size: null, cardholder_name: REDACTED, first_digits_card_number: null, last_digits_card_number: null, from_settled_date: null, to_settled_date: null, agreement_id: null ]";
             assertThat(logStatement.getFirst().getFormattedMessage(), is(expectedLogMessage));
         }
     }

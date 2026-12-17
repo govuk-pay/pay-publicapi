@@ -527,10 +527,12 @@
           }
         }, {
           "description" : "Returns payments paid with a particular card brand.",
+          "example" : "visa",
           "in" : "query",
           "name" : "card_brand",
           "schema" : {
-            "type" : "string"
+            "type" : "string",
+            "enum" : [ "american-express", "diners-club", "discover", "jcb", "maestro", "master-card", "unionpay", "visa" ]
           }
         }, {
           "description" : "Returns payments created on or after the `from_date`. Date and time must be coordinated Universal Time (UTC) and ISO 8601 format to second-level accuracy - `YYYY-MM-DDThh:mm:ssZ`.",
