@@ -201,7 +201,7 @@ public class PaymentsResource {
                                            "[payment status lifecycle](https://docs.payments.service.gov.uk/api_reference/#payment-status-lifecycle).", example = "success",
                                            schema = @Schema(allowableValues = {"created", "started", "submitted", "success", "failed", "cancelled", "error"}))
                                    @QueryParam("state") String state,
-                                   @Parameter(description = "Returns payments paid with a particular card brand.")
+                                   @Parameter(description = "Returns payments paid with a particular card brand.", example = "visa", schema = @Schema(allowableValues = {"american-express", "diners-club", "discover", "jcb", "maestro", "master-card", "unionpay", "visa"}))
                                    @QueryParam("card_brand") String cardBrand,
                                    @Parameter(description = "Returns payments created on or after the `from_date`. " +
                                            "Date and time must be coordinated Universal Time (UTC) and ISO 8601 format to second-level accuracy - `YYYY-MM-DDThh:mm:ssZ`.", example = "2015-08-13T12:35:00Z")
@@ -237,7 +237,7 @@ public class PaymentsResource {
                                    @QueryParam("agreement_id") String agreementId,
                                    @Context UriInfo uriInfo) {
 
-        logger.info("Payments search request - [ reference: {}, email: REDACTED, status: {}, card_brand {}, fromDate: {}, toDate: {}, page: {}, display_size: {}, cardholder_name: REDACTED, first_digits_card_number: {}, last_digits_card_number: {}, from_settled_date: {}, to_settled_date: {}, agreement_id: {} ]",
+        logger.info("Payments search request - [ reference: {}, email: REDACTED, status: {}, card_brand: {}, fromDate: {}, toDate: {}, page: {}, display_size: {}, cardholder_name: REDACTED, first_digits_card_number: {}, last_digits_card_number: {}, from_settled_date: {}, to_settled_date: {}, agreement_id: {} ]",
                 reference, state, cardBrand, fromDate, toDate, pageNumber, displaySize, firstDigitsCardNumber, lastDigitsCardNumber, fromSettledDate, toSettledDate, agreementId);
 
         var paymentSearchParams = new PaymentSearchParams.Builder()

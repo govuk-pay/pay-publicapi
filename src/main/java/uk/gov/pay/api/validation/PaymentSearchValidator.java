@@ -31,6 +31,7 @@ public class PaymentSearchValidator {
     // we should really find a way to not have this anywhere but in the connector...
     private static final Set<String> VALID_CARD_PAYMENT_STATES =
             new HashSet<>(Arrays.asList("created", "started", "submitted", "success", "failed", "cancelled", "error"));
+    private static final Set<String> VALID_CARD_BRANDS = Set.of("american-express", "diners-club", "discover", "jcb", "maestro", "master-card", "unionpay", "visa");
 
     public static void validateSearchParameters(PaymentSearchParams searchParams) {
         validateSearchParameters(searchParams.getState(), searchParams.getReference(),
@@ -100,7 +101,9 @@ public class PaymentSearchValidator {
     }
 
     private static void validateCardBrand(String cardBrand, List<String> validationErrors) {
-        if (isInvalid(cardBrand, 20)) {
+        boolean isValid = isBlank(cardBrand) || VALID_CARD_BRANDS.contains(cardBrand);
+        
+        if (!isValid) {
             validationErrors.add("card_brand");
         }
     }
