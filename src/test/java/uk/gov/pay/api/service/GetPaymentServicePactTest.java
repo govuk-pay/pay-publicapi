@@ -366,16 +366,17 @@ public class GetPaymentServicePactTest {
 
     @Pact(consumer = "publicapi")
     public RequestResponsePact getRejectedRecurringPaymentWithCanRetryTrue(PactDslWithProvider builder) {
+        String chargeId = "charge_rcp12345f";
         return builder
                 .given("a gateway account and an active agreement exists",
                         Map.of("gateway_account_id", ACCOUNT_ID,
                                 "agreement_external_id", "abcdefghijklmnopqrstuvwxyz"))
                 .given("a charge with authorisation mode agreement and rejected status exists",
                         Map.of("agreement_external_id", "abcdefghijklmnopqrstuvwxyz",
-                                "charge_external_id", "charge_rcp12345f",
+                                "charge_external_id", chargeId,
                                 "amount", "1968"))
                 .uponReceiving("get a charge request for a rejected rcp payment")
-                .path("/v1/api/accounts/" + ACCOUNT_ID + "/charges/charge_rcp12345f")
+                .path("/v1/api/accounts/" + ACCOUNT_ID + "/charges/" + chargeId)
                 .method("GET")
                 .willRespondWith()
                 .status(200)
@@ -388,7 +389,7 @@ public class GetPaymentServicePactTest {
                                 .stringValue("code", "P0010")
                                 .stringValue("message", "Payment method rejected")
                                 .booleanValue("can_retry", true))
-                        .stringValue("charge_id", "charge_rcp12345f")
+                        .stringValue("charge_id", chargeId)
                         .stringType("description", "Test description")
                         .stringType("reference", "aReference")
                         .stringValue("language", "en")
@@ -403,13 +404,12 @@ public class GetPaymentServicePactTest {
                             .object()
                                 .stringValue("rel", "self")
                                 .stringValue("method", "GET")
-                                .matchUrl("href","http://ledger.service.backend", "v1", "api/accounts/" + ACCOUNT_ID + "/charges/charge_rcp12345f")
+                                .matchUrl("href","http://ledger.service.backend", "v1", "api/accounts/" + ACCOUNT_ID + "/charges/" + chargeId)
                             .closeObject()
                             .object()
                                 .stringValue("rel", "refunds")
                                 .stringValue("method", "GET")
-                                .matchUrl("href","http://ledger.service.backend", "v1", "api/accounts/" + ACCOUNT_ID + "/charges/charge_rcp12345f/refunds")
-                            .closeObject()
+                        .matchUrl("href","http://ledger.service.backend", "v1", "api/accounts/" + ACCOUNT_ID + "/charges/" + chargeId + "/refunds")                         .closeObject()
                         .closeArray()
                 .asBody())
                 .toPact();
@@ -430,12 +430,13 @@ public class GetPaymentServicePactTest {
 
     @Pact(consumer = "publicapi")
     public RequestResponsePact getMotoApiPayment(PactDslWithProvider builder) {
+        String chargeId = "ch_moto12345f";
         return builder
                 .given("a charge with authorisation mode moto_api exists",
                         Map.of("gateway_account_id", ACCOUNT_ID,
-                                "charge_id", "ch_moto12345f"))
+                                "charge_id", chargeId))
                 .uponReceiving("get a charge request for a moto_api created payment")
-                .path("/v1/api/accounts/" + ACCOUNT_ID + "/charges/ch_moto12345f")
+                .path("/v1/api/accounts/" + ACCOUNT_ID + "/charges/" + chargeId)
                 .method("GET")
                 .willRespondWith()
                 .status(200)
@@ -445,7 +446,7 @@ public class GetPaymentServicePactTest {
                         .object("state", new PactDslJsonBody()
                                 .stringValue("status", "created")
                                 .booleanValue("finished", false))
-                        .stringValue("charge_id", "ch_moto12345f")
+                        .stringValue("charge_id", chargeId)
                         .stringType("description", "a description")
                         .stringType("reference", "a reference")
                         .stringValue("language", "en")
@@ -460,12 +461,12 @@ public class GetPaymentServicePactTest {
                             .object()
                                 .stringValue("rel", "self")
                                 .stringValue("method", "GET")
-                                .matchUrl("href","http://ledger.service.backend", "v1", "api/accounts/" + ACCOUNT_ID + "/charges/ch_moto12345f")
+                                .matchUrl("href","http://ledger.service.backend", "v1", "api/accounts/" + ACCOUNT_ID + "/charges/" + chargeId)
                             .closeObject()
                             .object()
                                 .stringValue("rel", "refunds")
                                 .stringValue("method", "GET")
-                                .matchUrl("href","http://ledger.service.backend", "v1", "api/accounts/" + ACCOUNT_ID + "/charges/ch_moto12345f/refunds")
+                                .matchUrl("href","http://ledger.service.backend", "v1", "api/accounts/" + ACCOUNT_ID + "/charges/" + chargeId + "/refunds")
                             .closeObject()
                             .object()
                                 .stringValue("rel", "auth_url_post")
