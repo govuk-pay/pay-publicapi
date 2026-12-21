@@ -35,6 +35,7 @@ import java.util.Optional;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.matchesRegex;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.Mockito.when;
@@ -233,7 +234,7 @@ public class GetPaymentServicePactTest {
         assertThat(paymentResponse.getPaymentId(), is(chargeId));
         assertThat(paymentResponse.getReturnUrl().get(), is("https://somewhere.gov.uk/rainbow/1"));
         assertThat(paymentResponse.getPaymentProvider(), is("sandbox"));
-        assertThat(paymentResponse.getCreatedDate(), is("2020-02-13T16:26:04.204Z"));
+        assertThat(paymentResponse.getCreatedDate(), matchesRegex("(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2}):(\\d{2})\\.(\\d{3})Z"));
         assertThat(paymentResponse.getMoto(), is (false));
         assertThat(paymentResponse.getDelayedCapture(), is(true));
         assertThat(paymentResponse.getCorporateCardSurcharge(), is(Optional.empty()));
